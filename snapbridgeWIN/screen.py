@@ -1,5 +1,6 @@
 """Screen reading (OCR) plus real mouse and keyboard."""
 import difflib
+from functools import lru_cache
 import os
 import re
 import sys
@@ -15,14 +16,18 @@ if os.path.exists(TESSERACT):
     pytesseract.pytesseract.tesseract_cmd = TESSERACT
 
 
+@lru_cache(maxsize=1)
+def ocr_language():
+    return "dan+eng" if "dan" in pytesseract.get_languages() else "eng"
+
+
 def lines(left, top, right, bottom):
     """Text lines in a screen area as (text, x, y), top to bottom."""
     img = ImageOps.grayscale(ImageGrab.grab().crop((left, top, right, bottom)))
     if ImageStat.Stat(img).mean[0] < 128:  # dark mode
         img = ImageOps.invert(img)
     img = img.resize((img.width * 2, img.height * 2))
-    lang = "dan+eng" if "dan" in pytesseract.get_languages() else "eng"
-    d = pytesseract.image_to_data(img, lang=lang, output_type=pytesseract.Output.DICT)
+    d = pytesseract.image_to_data(img, lang=ocr_language(), output_type=pytesseract.Output.DICT)
     found = {}
     for i, word in enumerate(d["text"]):
         if word.strip():

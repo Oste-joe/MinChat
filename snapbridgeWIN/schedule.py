@@ -10,7 +10,7 @@ ROOT = Path(__file__).parent
 
 def _read(name, default):
     try:
-        return json.loads((ROOT / name).read_text(encoding="utf-8"))
+        return json.loads((ROOT / name).read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         return default
 
@@ -75,9 +75,22 @@ def sent_today():
     return path.exists() and path.read_text() == datetime.now().date().isoformat()
 
 
+def dry_run_today():
+    path = ROOT / "last_dry_run.txt"
+    return path.exists() and path.read_text() == datetime.now().date().isoformat()
+
+
 def mark_sent():
     (ROOT / "last_streak.txt").write_text(datetime.now().date().isoformat())
 
 
+def mark_dry_run():
+    (ROOT / "last_dry_run.txt").write_text(datetime.now().date().isoformat())
+
+
 def due():
-    return not sent_today() and datetime.now() >= todays_time()
+    if sent_today():
+        return False
+    if config()["dry_run"] and dry_run_today():
+        return False
+    return datetime.now() >= todays_time()

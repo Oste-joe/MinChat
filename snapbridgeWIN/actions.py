@@ -41,7 +41,7 @@ def new_chats(pos, watched):
     return found
 
 
-def send_streaks(pos, dry_run, people=None):
+def send_streaks(pos, dry_run, people=None, before_send=None):
     """Take one snap and send it to everyone in streaks.txt. Returns a report."""
     people = people or names("streaks.txt")
     if not people:
@@ -56,6 +56,8 @@ def send_streaks(pos, dry_run, people=None):
                    pos["send_search"], pos["list_edge"][0], pyautogui.size()[0], n)]
     picked = len(people) - len(missing)
     if picked and not dry_run:
+        if before_send:
+            before_send()
         screen.click(pos["send_button"], 3)
     result = f"{'TEST, not sent' if dry_run else 'Sent'}: {picked}/{len(people)}"
     return result + (f". Not found: {', '.join(missing)}" if missing else "")

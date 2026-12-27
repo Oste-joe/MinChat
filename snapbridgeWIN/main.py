@@ -98,9 +98,9 @@ def handle(cfg, pos, action, value):
     if action == "/snap":
         return actions.send_streaks(pos, cfg["dry_run"], [value])
     test = value == "test"
-    report = actions.send_streaks(pos, cfg["dry_run"] or test)
-    if value == "all" and not cfg["dry_run"]:
-        schedule.mark_sent()  # so the timer doesn't send a second time
+    report = actions.send_streaks(
+        pos, cfg["dry_run"] or test,
+        before_send=schedule.mark_sent if value in ("all", "now") else None)
     if not test:
         notify(cfg, "Streaks. " + report)
     return report
@@ -133,6 +133,7 @@ def main():
     countdown(8)
     notified = set()
     used = 0  # when you last did something
+    web.state["ready"] = True
     while True:
         try:
             cfg = schedule.config()  # picks up changes from the settings page
@@ -144,7 +145,10 @@ def main():
                     job = ("/streak", "daily")
             if job:
                 if job == ("/streak", "daily"):
-                    schedule.mark_sent()  # first, so a crash can't double-send
+                    if cfg["dry_run"]:
+                        schedule.mark_dry_run()
+                    else:
+                        schedule.mark_sent()  # avoid duplicate daily sends after a crash
                 web.state["status"] = handle(cfg, pos, *job)
                 web.log(f"{job[0][1:]}: {web.state['status'] or 'done'}")
                 time.sleep(1)

@@ -19,6 +19,8 @@ get an ntfy alert when chosen people send a chat, and send a daily streak snap.
 ## Streak settings
 Open `/settings` on your Tailscale address to set the time, the +/- minutes and the people.
 If today's time has already passed and nothing was sent yet, it sends right away.
+The dashboard shows whether automation is running or paused, the current send mode,
+and today's planned send time. The Pause button pauses scheduled streaks and chat alerts.
 
 ## Debug page
 `/debug` has a test run that never sends, single and group snap buttons, a test
@@ -28,6 +30,8 @@ notification, OCR output, pause, a log and a screenshot of the server's screen.
 `dry_run` starts as `true`: it does everything except the final send. Check that the
 snap shows your picture and the right people are selected, close the Send To screen,
 then set `dry_run` to `false` and restart.
+An automatic dry run is recorded separately from a real send, so switching to live
+mode later the same day still allows the scheduled send.
 
 ## Notes
 - Press F11 for full screen before calibrating, and keep it that way.
