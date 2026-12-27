@@ -1,0 +1,9 @@
+{
+  "ntfy_server": "https://ntfy.sh",
+  "ntfy_topic": "change-me-to-something-long-and-random",
+  "page_url": "https://your-server.your-tailnet.ts.net",
+  "port": 8765,
+  "check_seconds": 5,
+  "close_after_minutes": 3,
+  "dry_run": true
+}
