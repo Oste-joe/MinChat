@@ -1,0 +1,7 @@
+pyvirtualcam
+numpy
+pyautogui
+pyperclip
+pytesseract
+pillow
+requests
